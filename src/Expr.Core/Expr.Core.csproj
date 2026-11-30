@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Expr.Core</AssemblyName><RootNamespace>Expr.Core</RootNamespace></PropertyGroup>
+</Project>
