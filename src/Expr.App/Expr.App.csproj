@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><AssemblyName>Expr.App</AssemblyName><RootNamespace>Expr.App</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="../Expr.Core/Expr.Core.csproj" /></ItemGroup>
+  <ItemGroup><AvaloniaResource Include="**/*.axaml" /></ItemGroup>
+</Project>
