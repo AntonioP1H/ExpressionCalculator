@@ -182,20 +182,23 @@ public sealed class MainWindow : Window
 
     private void AnalyzeExpression()
     {
+        _parseRoot = null; _astRoot = null; _steps = []; _evaluationSteps = [];
+        _derivationIndex = 0; _evaluationIndex = -1;
+        _tokens.Items.Clear(); _derivation.Items.Clear();
+        _derivationInfo.Text = ""; _evaluationInfo.Text = "";
         try
         {
             var source = _expression.Text ?? "";
             if (string.IsNullOrWhiteSpace(source)) throw new ParseException("Introduceți o expresie.", 1, source);
             var tokens = _lexer.Tokenize(source);
             _parseRoot = new Parser(tokens, source).Parse();
-            var evaluated = _evaluator.Evaluate(_parseRoot);
-            _astRoot = evaluated.AstRoot;
-            _steps = DerivationBuilder.Build(_parseRoot); _derivationIndex = 0;
-            _evaluationSteps = EvaluationTraceBuilder.Build(_astRoot); _evaluationIndex = -1;
             _tokens.Items.Clear(); foreach (var token in tokens) _tokens.Items.Add(token.ToString());
-            _derivation.Items.Clear();
+            _steps = DerivationBuilder.Build(_parseRoot);
             foreach (var step in _steps) _derivation.Items.Add($"{step.Number,2} | {step.Form,-24} | {step.Rule}");
             _derivation.SelectedIndex = 0;
+            var evaluated = _evaluator.Evaluate(_parseRoot);
+            _astRoot = evaluated.AstRoot;
+            _evaluationSteps = EvaluationTraceBuilder.Build(_astRoot);
             _analysisResult.Text = $"Rezultat: {ExpressionFormatter.Decimal(evaluated.Value)}   ·   {tokens.Count - 1} tokeni   ·   {_steps.Count - 1} pași de derivare";
             _analysisResult.Foreground = Brush("#18834F");
             _evaluationInfo.Text = $"Animație pregătită: {_evaluationSteps.Count} operații de jos în sus.";
@@ -203,13 +206,18 @@ public sealed class MainWindow : Window
         }
         catch (ParseException ex)
         {
+            _parseRoot = null; _astRoot = null; _steps = []; _evaluationSteps = [];
             _analysisResult.Text = "Eroare lexicală / sintactică:" + Environment.NewLine + ex.FormatWithCaret();
             _analysisResult.Foreground = Brush("#B42318"); _tokens.Items.Clear(); _derivation.Items.Clear(); _tree.Render(null);
-            _evaluationSteps = []; _evaluationIndex = -1; _evaluationInfo.Text = "Nu există o evaluare de animat.";
+            _evaluationInfo.Text = "Nu există o evaluare de animat."; _derivationInfo.Text = "";
         }
         catch (Exception ex)
         {
+            _astRoot = null; _evaluationSteps = []; _evaluationIndex = -1;
             _analysisResult.Text = "Eroare la evaluare: " + ex.Message; _analysisResult.Foreground = Brush("#B42318");
+            _evaluationInfo.Text = "Arborele sintactic este disponibil, dar expresia nu poate fi evaluată.";
+            if (_parseRoot is not null) { _astToggle.IsChecked = false; _tree.Render(_parseRoot); UpdateDerivationInfo(); }
+            else { _derivation.Items.Clear(); _tree.Render(null); }
         }
     }
 
